@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>25A 조립 작업 애니메이션 (공유용)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="gate">
+:root{color-scheme:light dark;--b:light-dark(#dfe2e5,#23272c);--i:light-dark(#15181c,#f1f3f5);--m:light-dark(#4d555e,#b4bcc5);--p:light-dark(#fff,#15181c);--e:light-dark(#b42318,#ff9a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--b);color:var(--i);font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;display:grid;place-items:center;padding:20px;word-break:keep-all}
+form{width:min(380px,100%)}h1{font-size:26px;line-height:1.25;margin:0 0 6px}p{margin:0 0 20px;color:var(--m)}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:20px;padding:10px 12px;border:1.5px solid var(--i);background:var(--p);color:var(--i);border-radius:0}
+button{width:100%;font:inherit;font-weight:700;font-size:18px;padding:11px;margin-top:10px;border:0;background:var(--i);color:var(--b);cursor:pointer}
+button:disabled{opacity:.6;cursor:default}#m{min-height:1.5em;margin:12px 0 0;color:var(--e);font-weight:500}
+:focus-visible{outline:3px solid #ff4f00;outline-offset:2px}
+</style></head><body>
+<form id="f"><h1>25A 조립 작업 애니메이션</h1><p>비밀번호를 받은 사람만 볼 수 있습니다.<br>업데이트 2026-12-29 08:44</p>
+<label for="w">비밀번호</label><input id="w" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+<button id="g">열기</button><div id="m" role="alert"></div></form>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="data.js"></script>
+<script>
+const f=document.getElementById('f'),m=document.getElementById('m'),g=document.getElementById('g'),w=document.getElementById('w');
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+f.onsubmit=async e=>{e.preventDefault();m.textContent='';g.disabled=true;g.textContent='여는 중';let z;
+ try{
+  if(!window.D||!window.THREE)throw Error('net');
+  if(!crypto.subtle||!window.DecompressionStream)throw Error('old');
+  const p=w.value.replace(/[\s-]/g,'').toLowerCase(),k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(D.s),iterations:D.n},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(D.v)},k,u(D.c));
+ }catch(x){m.textContent=x.message=='net'?'파일을 다 불러오지 못했습니다. 새로고침해 주세요.':x.message=='old'?'이 브라우저에서는 열리지 않습니다. 최신 크롬, 엣지, 사파리로 열어 주세요.':'비밀번호가 맞지 않습니다. 다시 확인해 주세요.';g.disabled=false;g.textContent='열기';w.select();return}
+ const t=(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()).split('\0');
+ document.getElementById('gate').textContent=t[0];document.body.innerHTML=t[1];
+ for(const c of t.slice(2)){const s=document.createElement('script');s.textContent=c;document.body.append(s)}
+};
+</script></body></html>
